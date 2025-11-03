@@ -1,0 +1,459 @@
+﻿@model HW04.Controllers.MaintainViewModel
+@{
+    ViewBag.Title = "Maintain";
+}
+
+<h1>Maintain Records</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div style="background-color: #d4edda; color: #155724; padding: 10px; margin-bottom: 15px; border: 1px solid #c3e6cb; border-radius: 4px;">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div style="background-color: #f8d7da; color: #721c24; padding: 10px; margin-bottom: 15px; border: 1px solid #f5c6cb; border-radius: 4px;">
+        @TempData["Error"]
+    </div>
+}
+
+<div>
+    <h2>Staff</h2>
+    <table border="1" style="width:100%; border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th style="padding: 8px;">Staff ID</th>
+                <th style="padding: 8px;">First Name</th>
+                <th style="padding: 8px;">Last Name</th>
+                <th style="padding: 8px;">Email</th>
+                <th style="padding: 8px;">Phone</th>
+                <th style="padding: 8px;">Active</th>
+                <th style="padding: 8px;">Store</th>
+                <th style="padding: 8px;">Manager</th>
+                <th style="padding: 8px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var staff in Model.Staffs)
+            {
+                <tr>
+                    <td style="padding: 8px;">@staff.staff_id</td>
+                    <td style="padding: 8px;">@staff.first_name</td>
+                    <td style="padding: 8px;">@staff.last_name</td>
+                    <td style="padding: 8px;">@staff.email</td>
+                    <td style="padding: 8px;">@staff.phone</td>
+                    <td style="padding: 8px;">@(staff.active == 1 ? "Yes" : "No")</td>
+                    <td style="padding: 8px;">@(staff.store != null ? staff.store.store_name : "")</td>
+                    <td style="padding: 8px;">@(staff.staff1 != null ? staff.staff1.first_name + " " + staff.staff1.last_name : "")</td>
+                    <td style="padding: 8px;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="editStaff(@staff.staff_id)">Edit</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteStaff(@staff.staff_id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<hr />
+
+<div>
+    <h2>Customers</h2>
+    <table border="1" style="width:100%; border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th style="padding: 8px;">Customer ID</th>
+                <th style="padding: 8px;">First Name</th>
+                <th style="padding: 8px;">Last Name</th>
+                <th style="padding: 8px;">Phone</th>
+                <th style="padding: 8px;">Email</th>
+                <th style="padding: 8px;">Street</th>
+                <th style="padding: 8px;">City</th>
+                <th style="padding: 8px;">State</th>
+                <th style="padding: 8px;">Zip Code</th>
+                <th style="padding: 8px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var customer in Model.Customers)
+            {
+                <tr>
+                    <td style="padding: 8px;">@customer.customer_id</td>
+                    <td style="padding: 8px;">@customer.first_name</td>
+                    <td style="padding: 8px;">@customer.last_name</td>
+                    <td style="padding: 8px;">@customer.phone</td>
+                    <td style="padding: 8px;">@customer.email</td>
+                    <td style="padding: 8px;">@customer.street</td>
+                    <td style="padding: 8px;">@customer.city</td>
+                    <td style="padding: 8px;">@customer.state</td>
+                    <td style="padding: 8px;">@customer.zip_code</td>
+                    <td style="padding: 8px;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="editCustomer(@customer.customer_id)">Edit</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteCustomer(@customer.customer_id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<hr />
+
+<div>
+    <h2>Products</h2>
+    <table border="1" style="width:100%; border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th style="padding: 8px;">Product ID</th>
+                <th style="padding: 8px;">Product Name</th>
+                <th style="padding: 8px;">Brand</th>
+                <th style="padding: 8px;">Category</th>
+                <th style="padding: 8px;">Model Year</th>
+                <th style="padding: 8px;">List Price</th>
+                <th style="padding: 8px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var product in Model.Products)
+            {
+                <tr>
+                    <td style="padding: 8px;">@product.product_id</td>
+                    <td style="padding: 8px;">@product.product_name</td>
+                    <td style="padding: 8px;">@(product.brand != null ? product.brand.brand_name : "")</td>
+                    <td style="padding: 8px;">@(product.category != null ? product.category.category_name : "")</td>
+                    <td style="padding: 8px;">@product.model_year</td>
+                    <td style="padding: 8px;">@product.list_price.ToString("C")</td>
+                    <td style="padding: 8px;">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="editProduct(@product.product_id)">Edit</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct(@product.product_id)">Delete</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Edit Staff Modal -->
+<div class="modal fade" id="editStaffModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Edit Staff</h4>
+            </div>
+            @using (Html.BeginForm("UpdateStaff", "Home", FormMethod.Post, new { id = "editStaffForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="staff_id" id="edit_staff_id" />
+                    <div class="form-group">
+                        <label>First Name:</label>
+                        <input type="text" name="first_name" id="edit_staff_first_name" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name:</label>
+                        <input type="text" name="last_name" id="edit_staff_last_name" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" name="email" id="edit_staff_email" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Phone:</label>
+                        <input type="text" name="phone" id="edit_staff_phone" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>Active:</label>
+                        <select name="active" id="edit_staff_active" class="form-control">
+                            <option value="1">Yes</option>
+                            <option value="0">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Store:</label>
+                        <select name="store_id" id="edit_staff_store_id" class="form-control">
+                            @foreach (var store in ViewBag.Stores)
+                            {
+                                <option value="@store.store_id">@store.store_name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Manager ID:</label>
+                        <input type="number" name="manager_id" id="edit_staff_manager_id" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="CloseEvent">Close</button>
+                    <button type="submit" class="btn btn-primary">Update Staff</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Delete Staff Modal -->
+<div class="modal fade" id="deleteStaffModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+         <h4 class="modal-title">Delete Staff</h4>
+            </div>
+            @using (Html.BeginForm("DeleteStaff", "Home", FormMethod.Post, new { id = "deleteStaffForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="delete_staff_id" />
+                    <p>Are you sure you want to delete this staff member?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="close">Close</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Edit Customer Modal -->
+<div class="modal fade" id="editCustomerModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Edit Customer</h4>
+            </div>
+            @using (Html.BeginForm("UpdateCustomer", "Home", FormMethod.Post, new { id = "editCustomerForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="customer_id" id="edit_customer_id" />
+                    <div class="form-group">
+                        <label>First Name:</label>
+                        <input type="text" name="first_name" id="edit_customer_first_name" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name:</label>
+                        <input type="text" name="last_name" id="edit_customer_last_name" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Phone:</label>
+                        <input type="text" name="phone" id="edit_customer_phone" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>Email:</label>
+                        <input type="email" name="email" id="edit_customer_email" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>Street:</label>
+                        <input type="text" name="street" id="edit_customer_street" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>City:</label>
+                        <input type="text" name="city" id="edit_customer_city" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>State:</label>
+                        <input type="text" name="state" id="edit_customer_state" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>Zip Code:</label>
+                        <input type="text" name="zip_code" id="edit_customer_zip_code" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="close">Close</button>
+                    <button type="submit" class="btn btn-primary">Update Customer</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Delete Customer Modal -->
+<div class="modal fade" id="deleteCustomerModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Delete Customer</h4>
+                </div>
+            @using (Html.BeginForm("DeleteCustomer", "Home", FormMethod.Post, new { id = "deleteCustomerForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="delete_customer_id" />
+                    <p>Are you sure you want to delete this customer?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="close">Close</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div class="modal fade" id="editProductModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Edit Product</h4>
+            </div>
+            @using (Html.BeginForm("UpdateProduct", "Home", FormMethod.Post, new { id = "editProductForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="product_id" id="edit_product_id" />
+                    <div class="form-group">
+                        <label>Product Name:</label>
+                        <input type="text" name="product_name" id="edit_product_name" class="form-control" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Brand:</label>
+                        <select name="brand_id" id="edit_product_brand_id" class="form-control">
+                            @foreach (var brand in ViewBag.Brands)
+                            {
+                                <option value="@brand.brand_id">@brand.brand_name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Category:</label>
+                        <select name="category_id" id="edit_product_category_id" class="form-control">
+                            @foreach (var category in ViewBag.Categories)
+                            {
+                                <option value="@category.category_id">@category.category_name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Model Year:</label>
+                        <input type="number" name="model_year" id="edit_product_model_year" class="form-control" />
+                    </div>
+                    <div class="form-group">
+                        <label>List Price:</label>
+                        <input type="number" step="0.01" name="list_price" id="edit_product_list_price" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="close">Close</button>
+                    <button type="submit" class="btn btn-primary">Update Product</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Delete Product Modal -->
+<div class="modal fade" id="deleteProductModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">Delete Product</h4>
+            </div>
+            @using (Html.BeginForm("DeleteProduct", "Home", FormMethod.Post, new { id = "deleteProductForm" }))
+            {
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="id" id="delete_product_id" />
+                    <p>Are you sure you want to delete this product?</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" onclick="close">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script type="text/javascript">
+        function editStaff(id) {
+            $.ajax({
+                url: '@Url.Action("GetStaff", "Home")',
+                type: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    if (data) {
+                        $('#edit_staff_id').val(data.staff_id);
+                        $('#edit_staff_first_name').val(data.first_name);
+                        $('#edit_staff_last_name').val(data.last_name);
+                        $('#edit_staff_email').val(data.email);
+                        $('#edit_staff_phone').val(data.phone);
+                        $('#edit_staff_active').val(data.active);
+                        $('#edit_staff_store_id').val(data.store_id);
+                        $('#edit_staff_manager_id').val(data.manager_id);
+                        $('#editStaffModal').modal('show');
+                    }
+                },
+                error: function() {
+                    alert('Error loading staff data');
+                }
+            });
+        }
+
+        function deleteStaff(id) {
+            $('#delete_staff_id').val(id);
+            $('#deleteStaffModal').modal('show');
+        }
+
+        function editCustomer(id) {
+            $.ajax({
+                url: '@Url.Action("GetCustomer", "Home")',
+                type: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    if (data) {
+                        $('#edit_customer_id').val(data.customer_id);
+                        $('#edit_customer_first_name').val(data.first_name);
+                        $('#edit_customer_last_name').val(data.last_name);
+                        $('#edit_customer_phone').val(data.phone);
+                        $('#edit_customer_email').val(data.email);
+                        $('#edit_customer_street').val(data.street);
+                        $('#edit_customer_city').val(data.city);
+                        $('#edit_customer_state').val(data.state);
+                        $('#edit_customer_zip_code').val(data.zip_code);
+                        $('#editCustomerModal').modal('show');
+                    }
+                },
+                error: function() {
+                    alert('Error loading customer data');
+                }
+            });
+        }
+
+        function deleteCustomer(id) {
+            $('#delete_customer_id').val(id);
+            $('#deleteCustomerModal').modal('show');
+        }
+
+        function editProduct(id) {
+            $.ajax({
+                url: '@Url.Action("GetProduct", "Home")',
+                type: 'GET',
+                data: { id: id },
+                success: function (data) {
+                    if (data) {
+                        $('#edit_product_id').val(data.product_id);
+                        $('#edit_product_name').val(data.product_name);
+                        $('#edit_product_brand_id').val(data.brand_id);
+                        $('#edit_product_category_id').val(data.category_id);
+                        $('#edit_product_model_year').val(data.model_year);
+                        $('#edit_product_list_price').val(data.list_price);
+                        $('#editProductModal').modal('show');
+                    }
+                },
+                error: function() {
+                    alert('Error loading product data');
+                }
+            });
+        }
+
+        function deleteProduct(id) {
+            $('#delete_product_id').val(id);
+            $('#deleteProductModal').modal('show');
+        }
+    </script>
+}

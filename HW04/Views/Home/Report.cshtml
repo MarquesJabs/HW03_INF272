@@ -1,0 +1,272 @@
+﻿@model HW04.Controllers.ReportViewModel
+@{
+    ViewBag.Title = "Report";
+}
+
+<h1 style="color: #2c3e50; text-align: center; margin-bottom: 30px;">Sales Report</h1>
+
+<!-- Sales by Brand -->
+<div style="background-color: #f8f9fa; padding: 20px; margin-bottom: 30px; border-radius: 5px;">
+    <h2 style="color: #3498db;">Sales by Brand</h2>
+    <canvas id="brandChart" width="400" height="200"></canvas>
+    <table border="1" style="width: 100%; margin-top: 20px; border-collapse: collapse;">
+        <thead style="background-color: #3498db; color: white;">
+            <tr>
+                <th style="padding: 10px;">Brand</th>
+                <th style="padding: 10px;">Total Sales</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.BrandSales)
+            {
+                <tr style="background-color: white;">
+                    <td style="padding: 8px;">@item.BrandName</td>
+                    <td style="padding: 8px;">@item.TotalSales.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<hr style="border: 2px solid #ecf0f1; margin: 40px 0;" />
+
+<!-- Sales by Category -->
+<div style="background-color: #e8f5e9; padding: 20px; margin-bottom: 30px; border-radius: 5px;">
+    <h2 style="color: #27ae60;">Sales by Category</h2>
+    <canvas id="categoryChart" width="400" height="200"></canvas>
+    <table border="1" style="width: 100%; margin-top: 20px; border-collapse: collapse;">
+        <thead style="background-color: #27ae60; color: white;">
+            <tr>
+                <th style="padding: 10px;">Category</th>
+                <th style="padding: 10px;">Total Sales</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.CategorySales)
+            {
+                <tr style="background-color: white;">
+                    <td style="padding: 8px;">@item.CategoryName</td>
+                    <td style="padding: 8px;">@item.TotalSales.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<hr style="border: 2px solid #ecf0f1; margin: 40px 0;" />
+
+<!-- Top 10 Customers -->
+<div style="background-color: #fff3e0; padding: 20px; margin-bottom: 30px; border-radius: 5px;">
+    <h2 style="color: #f39c12;">Top 10 Customers</h2>
+    <canvas id="customerChart" width="400" height="200"></canvas>
+    <table border="1" style="width: 100%; margin-top: 20px; border-collapse: collapse;">
+        <thead style="background-color: #f39c12; color: white;">
+            <tr>
+                <th style="padding: 10px;">Customer</th>
+                <th style="padding: 10px;">Total Orders</th>
+                <th style="padding: 10px;">Total Spent</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.TopCustomers)
+            {
+                <tr style="background-color: white;">
+                    <td style="padding: 8px;">@item.CustomerName</td>
+                    <td style="padding: 8px;">@item.TotalOrders</td>
+                    <td style="padding: 8px;">@item.TotalSpent.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<hr style="border: 2px solid #ecf0f1; margin: 40px 0;" />
+
+<!-- Staff Performance -->
+<div style="background-color: #fce4ec; padding: 20px; margin-bottom: 30px; border-radius: 5px;">
+    <h2 style="color: #e91e63;">Staff Performance</h2>
+    <canvas id="staffChart" width="400" height="200"></canvas>
+    <table border="1" style="width: 100%; margin-top: 20px; border-collapse: collapse;">
+        <thead style="background-color: #e91e63; color: white;">
+            <tr>
+                <th style="padding: 10px;">Staff</th>
+                <th style="padding: 10px;">Total Sales Count</th>
+                <th style="padding: 10px;">Total Revenue</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.StaffPerformance)
+            {
+                <tr style="background-color: white;">
+                    <td style="padding: 8px;">@item.StaffName</td>
+                    <td style="padding: 8px;">@item.TotalSales</td>
+                    <td style="padding: 8px;">@item.TotalRevenue.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<hr style="border: 2px solid #ecf0f1; margin: 40px 0;" />
+
+<!-- Save Report Section -->
+<div style="background-color: #e3f2fd; padding: 20px; margin-bottom: 30px; border-radius: 5px;">
+    <h2 style="color: #2196f3;">Save Report</h2>
+    @using (Html.BeginForm("SaveReport", "Home", FormMethod.Post))
+    {
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold; display: block; margin-bottom: 5px;">File Name:</label>
+            <input type="text" name="fileName" required style="padding: 8px; width: 300px; border: 1px solid #ccc; border-radius: 3px;" />
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold; display: block; margin-bottom: 5px;">File Type:</label>
+            <select name="fileType" style="padding: 8px; width: 150px; border: 1px solid #ccc; border-radius: 3px;">
+                <option value=".pdf">PDF</option>
+                <option value=".xlsx">Excel</option>
+            </select>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label style="font-weight: bold; display: block; margin-bottom: 5px;">Description (Bonus):</label>
+            <textarea name="description" id="reportDescription" rows="4" style="width: 100%; max-width: 600px; padding: 8px; border: 1px solid #ccc; border-radius: 3px;"></textarea>
+        </div>
+        <button type="submit" style="background-color: #2196f3; color: white; padding: 10px 20px; border: none; border-radius: 3px; cursor: pointer; font-size: 16px;">Save Report</button>
+    }
+</div>
+
+<hr style="border: 2px solid #ecf0f1; margin: 40px 0;" />
+
+<!-- Document Archive -->
+<div style="background-color: #f3e5f5; padding: 20px; border-radius: 5px;">
+    <h2 style="color: #9c27b0;">Document Archive</h2>
+    <table border="1" style="width: 100%; margin-top: 20px; border-collapse: collapse;">
+        <thead style="background-color: #9c27b0; color: white;">
+            <tr>
+                <th style="padding: 10px;">File Name</th>
+                <th style="padding: 10px;">Date Created</th>
+                <th style="padding: 10px;">Size</th>
+                <th style="padding: 10px;">Description</th>
+                <th style="padding: 10px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var file in ViewBag.Files)
+            {
+                <tr style="background-color: white;">
+                    <td style="padding: 8px;">@file.Name</td>
+                    <td style="padding: 8px;">@file.CreationTime.ToString("yyyy-MM-dd HH:mm")</td>
+                    <td style="padding: 8px;">@((file.Length / 1024).ToString("N0")) KB</td>
+                    <td style="padding: 8px;">@Html.Raw(Html.Encode(((HW04.Controllers.HomeController)this.ViewContext.Controller).GetFileDescription(file.Name)).Replace("\n", "<br/>"))</td>
+                    <td style="padding: 8px;">
+                        <a href="@Url.Action("DownloadFile", "Home", new { fileName = file.Name })" style="color: #2196f3; text-decoration: none; margin-right: 10px;">Download</a>
+                        @using (Html.BeginForm("DeleteFile", "Home", FormMethod.Post, new { style = "display:inline;" }))
+                        {
+                            <input type="hidden" name="fileName" value="@file.Name" />
+                            <button type="submit" onclick="return confirm('Are you sure you want to delete this file?');" style="background-color: #f44336; color: white; padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer;">Delete</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Brand Chart Data
+        var brandData = {
+            labels: [@Html.Raw(string.Join(",", Model.BrandSales.Select(b => "'" + b.BrandName + "'")))],
+            datasets: [{
+                label: 'Sales by Brand',
+                data: [@string.Join(",", Model.BrandSales.Select(b => b.TotalSales))],
+                backgroundColor: '#3498db',
+                borderColor: '#2980b9',
+                borderWidth: 2
+            }]
+        };
+
+        // Category Chart Data
+        var categoryData = {
+            labels: [@Html.Raw(string.Join(",", Model.CategorySales.Select(c => "'" + c.CategoryName + "'")))],
+            datasets: [{
+                label: 'Sales by Category',
+                data: [@string.Join(",", Model.CategorySales.Select(c => c.TotalSales))],
+                backgroundColor: [
+                    '#27ae60',
+                    '#2ecc71',
+                    '#16a085',
+                    '#1abc9c',
+                    '#3498db',
+                    '#2980b9',
+                    '#9b59b6'
+                ],
+                borderColor: '#27ae60',
+                borderWidth: 2
+            }]
+        };
+
+        // Customer Chart Data
+        var customerData = {
+            labels: [@Html.Raw(string.Join(",", Model.TopCustomers.Select(c => "'" + c.CustomerName + "'")))],
+            datasets: [{
+                label: 'Customer Spending',
+                data: [@string.Join(",", Model.TopCustomers.Select(c => c.TotalSpent))],
+                backgroundColor: '#f39c12',
+                borderColor: '#e67e22',
+                borderWidth: 2
+            }]
+        };
+
+        // Staff Chart Data
+        var staffData = {
+            labels: [@Html.Raw(string.Join(",", Model.StaffPerformance.Select(s => "'" + s.StaffName + "'")))],
+            datasets: [{
+                label: 'Staff Revenue',
+                data: [@string.Join(",", Model.StaffPerformance.Select(s => s.TotalRevenue))],
+                backgroundColor: '#e91e63',
+                borderColor: '#c2185b',
+                borderWidth: 2
+            }]
+        };
+
+        // Create Brand Chart
+        new Chart(document.getElementById('brandChart'), {
+            type: 'line',
+            data: brandData,
+            options: {
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Create Category Chart
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'pie',
+            data: categoryData
+        });
+
+        // Create Customer Chart
+        new Chart(document.getElementById('customerChart'), {
+            type: 'bar',
+            data: customerData,
+            options: {
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        // Create Staff Chart
+        new Chart(document.getElementById('staffChart'), {
+            type: 'bar',
+            data: staffData,
+            options: {
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+}
+
